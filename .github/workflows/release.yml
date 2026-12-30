@@ -1,0 +1,31 @@
+name: Build and release FirmDrop
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller==6.11.1 pyserial==3.5 esptool==4.8.1
+      - name: Stamp version
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart("v")
+          (Get-Content FirmDrop.py) -replace '^VERSION = "[^"]*"', "VERSION = `"$v`"" | Set-Content FirmDrop.py -Encoding utf8
+      - run: pyinstaller --onefile --windowed --name FirmDrop --collect-data esptool FirmDrop.py
+      - name: Self test
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\FirmDrop.exe -ArgumentList "--selftest" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "exe hung" }
+          if ($p.ExitCode -ne 0) { throw "exe failed to start" }
+      - name: Publish release
+        run: gh release create ${{ github.ref_name }} dist/FirmDrop.exe --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
