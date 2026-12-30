@@ -22,6 +22,8 @@ FirmDrop downloads firmware from those GitHub projects. It does not author or ch
 
 Installing firmware replaces everything on the watch, including its name and settings. An interrupted or incompatible install can leave the watch unusable until it is flashed again. Custom firmware may affect your warranty. You use FirmDrop at your own risk, without any warranty."""
 
+NVS_AT, NVS_SIZE = 0x9000, 0x6000      # the watch's settings area
+BACKUPS = pathlib.Path.home() / "FirmDrop Backups"
 BG, SIDE, LCD, INK, BLUE = "#f4f5f7", "#dde1e8", "#e3e9d3", "#1d2129", "#2464d6"
 
 def talk(port, command, want):
@@ -101,6 +103,25 @@ def replace_exe(asset):
         raise
     return exe
 
+def same_layout(image):
+    """True if the image keeps its settings area where backups expect it."""
+    for at in range(0x8000, 0x8C00, 32):
+        e = image[at:at + 32]
+        if e[:4] == b"\xaa\x50\x01\x02":   # data partition of type nvs
+            return (int.from_bytes(e[4:8], "little"), int.from_bytes(e[8:12], "little")) == (NVS_AT, NVS_SIZE)
+    return False
+
+def check_settings(data):
+    if len(data) != NVS_SIZE:
+        raise RuntimeError("That isn't a watch settings file (it must be exactly 24 KB).")
+
+def runs_cynthia(port):
+    try:
+        talk(port, "@WATCH GET", "INFO")
+        return True
+    except Exception:
+        return False
+
 class FirmDrop(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -108,7 +129,7 @@ class FirmDrop(tk.Tk):
         self.geometry("820x600")
         self.minsize(720, 540)
         self.configure(bg=BG)
-        self.busy, self.releases = False, {}
+        self.busy, self.releases, self.pending = False, {}, None
         self.port = tk.StringVar()
         self.status = tk.StringVar(value="Plug in your watch, choose its port, then press Sync.")
         self.build()
@@ -155,6 +176,11 @@ class FirmDrop(tk.Tk):
         self.name = ttk.Entry(row, width=24)
         self.name.pack(side="left")
         ttk.Button(row, text="Rename", command=self.rename).pack(side="left", padx=6)
+
+        row = tk.Frame(p, bg=BG)
+        row.grid(row=6, column=0, columnspan=2, sticky="w", pady=(18, 0))
+        ttk.Button(row, text="Download Watch Settings", command=self.download_settings).pack(side="left")
+        ttk.Button(row, text="Upload Watch Settings", command=self.upload_settings).pack(side="left", padx=6)
 
         p = self.pages["Software"]
         bar = tk.Frame(p, bg=BG)
@@ -333,32 +359,91 @@ class FirmDrop(tk.Tk):
         if path:
             self.flash(os.path.basename(path), lambda: pathlib.Path(path).read_bytes())
 
+    def esptool(self, port, *args):
+        out = Progress(lambda n: self.after(0, self.progress.config, {"value": n}))
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                esptool.main(["--chip", "esp32s3", "--port", port, "--baud", "921600", *args])
+        except (Exception, SystemExit) as e:
+            raise RuntimeError(f"The watch operation failed. Reconnect it and try again.\n\n{e}\n{out.log}")
+
+    def read_settings(self, port, path):
+        with tempfile.TemporaryDirectory() as tmp:
+            temp = os.path.join(tmp, "settings.bin")
+            self.esptool(port, "read_flash", hex(NVS_AT), hex(NVS_SIZE), temp)
+            data = pathlib.Path(temp).read_bytes()
+        check_settings(data)
+        pathlib.Path(path).write_bytes(data)
+
+    def download_settings(self):
+        port = self.need_port()
+        if not port or self.busy:
+            return
+        path = filedialog.asksaveasfilename(
+            defaultextension=".bin", initialfile=time.strftime("watch-settings-%Y-%m-%d.bin"),
+            filetypes=[("Watch settings", "*.bin")])
+        if path:
+            self.run("Downloading settings", lambda: self.read_settings(port, path),
+                     lambda _: self.status.set("Settings saved. Keep the file private."))
+
+    def upload_settings(self):
+        port = self.need_port()
+        if not port or self.busy:
+            return
+        path = filedialog.askopenfilename(filetypes=[("Watch settings", "*.bin")])
+        if not path or not messagebox.askyesno(
+                "Upload settings", "Replace all settings on the watch with this file?"):
+            return
+        def work():
+            check_settings(pathlib.Path(path).read_bytes())
+            self.esptool(port, "write_flash", hex(NVS_AT), path)
+        self.run("Uploading settings. Do not unplug the watch.", work,
+                 lambda _: self.status.set("Settings uploaded. The watch is restarting."))
+
     def flash(self, name, fetch):
         port = self.need_port()
         if not port or self.busy or not messagebox.askyesno(
-                "Install firmware", f"Install {name} on the watch at {port}?\n\nThis erases its name and "
-                "settings. Keep the cable connected until it finishes."):
+                "Install firmware", f"Install {name} on the watch at {port}?\n\nWhen updating from one Cynthia "
+                "version to another, settings are kept. Otherwise they are erased. Leave the watch's "
+                "Settings screen first, and keep the cable connected until it finishes."):
             return
         def work():
             data = fetch()
             check_image(data)
+            updating = b"@WATCH " in data            # only Cynthia contains this
+            keep = self.pending if updating else None  # from an install that failed
+            if not keep:
+                cynthia_now = updating and runs_cynthia(port)
+                BACKUPS.mkdir(exist_ok=True)
+                backup = BACKUPS / time.strftime("watch-settings-%Y-%m-%d-%H%M%S.bin")
+                self.read_settings(port, backup)       # if this fails, nothing is installed
+                keep = backup if cynthia_now else None
+            else:
+                backup = keep
+            if keep and same_layout(data):
+                # put the saved settings inside the image, so one write restores them
+                data = data[:NVS_AT] + keep.read_bytes() + data[NVS_AT + NVS_SIZE:]
+                result = "Installed, and your settings were kept."
+            else:
+                keep = None
+                result = f"Installed without your old settings. Backup: {backup}"
             with tempfile.TemporaryDirectory() as tmp:
                 image = os.path.join(tmp, "firmware.bin")
                 pathlib.Path(image).write_bytes(data)
-                out = Progress(lambda n: self.after(0, self.progress.config, {"value": n}))
                 try:
-                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
-                        esptool.main(["--chip", "esp32s3", "--port", port, "--baud", "921600",
-                                      "write_flash", "0x0", image])
-                except (Exception, SystemExit) as e:
-                    raise RuntimeError(f"Install failed. Reconnect the watch and try again.\n\n{e}\n{out.log}")
-        def done(_):
+                    self.esptool(port, "write_flash", "0x0", image)
+                except Exception:
+                    self.pending = keep
+                    raise
+            self.pending = None
+            return result
+        def done(result):
             self.progress["value"] = 100
             for f in self.fields.values():
                 f.config(text="Unknown")
             self.capacity.delete("all")
             self.title_lbl.config(text="FirmDrop")
-            self.status.set("Installed. Wait for the watch to restart, then press Sync.")
+            self.status.set(result)
         self.progress["value"] = 0
         self.run("Installing. Do not unplug the watch.", work, done)
 
