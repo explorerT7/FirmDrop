@@ -188,7 +188,7 @@ USE AT YOUR OWN RISK.
 Copyright © 2026 explorerT7. All rights reserved, subject to applicable licenses."""
 NVS_AT, NVS_SIZE = 0x9000, 0x6000      # Where the watch stores its settings
 BACKUPS = pathlib.Path.home() / "FirmDrop Artemis Watch Cynthia Backups" # This is where the Artemis watch backups of settings live
-BG, SIDE, STATUS, INK, BLUE = "#ffffff", "#2464d6", "#e3e9d3", "#000000", "#2464d6" # This is all the colors for the menus
+BG, SIDE, STATUS, INK, BLUE = "#f4f5f7", "#dde1e8", "#e3e9d3", "#1d2129", "#2464d6" # This is all the colors for the menus
 
 def talk(port, command, want):
     """Send one Watch Link command; return the text after '@WATCH <want> '."""
