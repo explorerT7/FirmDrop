@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""FirmDrop: manage a CircuitMess Artemis watch over USB.
-From source:  pip install pyserial==3.5 esptool==4.8.1
-              python FirmDrop.py
+"""FirmDrop is a python based app designed to flash firmware to the CircuitMess Artemis Watch. This is an enthusiest project and not affiliated with, endorsed by, or officially supported by CircuitMess. Made by explorerT7
 """
 import contextlib, hashlib, json, os, pathlib, re, subprocess, sys, tempfile, threading, time, urllib.request
 import tkinter as tk
@@ -9,10 +7,10 @@ from tkinter import ttk, messagebox, filedialog
 import esptool, serial
 from serial.tools import list_ports
 
-VERSION = "0.0.0"  # set from the release tag by the build
-APP_REPO = "explorerT7/FirmDrop"
-STOCK = "CircuitMess/GC_Artemis-Firmware"
-CYNTHIA = "explorerT7/Cynthia"
+FIRMDROP_VERSION = "0.0.0"  # Set by the release tag
+FIRMDROP_REPO = "explorerT7/FirmDrop" # This is where all the code for the app is fetched from
+STOCK_FIRMWARE_REPO = "CircuitMess/GC_Artemis-Firmware" # This is where the original firmware for the artemis watch is fetched from
+CYNTHIA_REPO = "explorerT7/Cynthia" # This is where the Cynthia firmware is fetched from
 TERMS = """FIRMDROP
 Terms of Service
 
@@ -188,9 +186,9 @@ By using FirmDrop, you acknowledge that:
 USE AT YOUR OWN RISK.
 
 Copyright © 2026 explorerT7. All rights reserved, subject to applicable licenses."""
-NVS_AT, NVS_SIZE = 0x9000, 0x6000      # the watch's settings area
-BACKUPS = pathlib.Path.home() / "FirmDrop Backups"
-BG, SIDE, LCD, INK, BLUE = "#f4f5f7", "#dde1e8", "#e3e9d3", "#1d2129", "#2464d6"
+NVS_AT, NVS_SIZE = 0x9000, 0x6000      # Where the watch stores its settings
+BACKUPS = pathlib.Path.home() / "FirmDrop Artemis Watch Cynthia Backups" # This is where the Artemis watch backups of settings live
+BG, SIDE, STATUS, INK, BLUE = "#ffffff", "#2464d6", "#e3e9d3", "#000000", "#2464d6" # This is all the colors for the menus
 
 def talk(port, command, want):
     """Send one Watch Link command; return the text after '@WATCH <want> '."""
@@ -220,8 +218,8 @@ def talk(port, command, want):
                        "Stock firmware does not answer FirmDrop's info commands.")
 
 def get(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "FirmDrop"})
-    with urllib.request.urlopen(req, timeout=30) as r:
+    req = urllib.request.Request(url, headers={"User-Agent": "FirmDropUser"}) # Tells GitHub who it is
+    with urllib.request.urlopen(req, timeout=40) as r:
         return r.read()
 
 def check_image(data):
@@ -243,17 +241,16 @@ class Progress:
     def isatty(self):
         return False
 
-def newer_release():
-    """Return (tag, asset) if GitHub has a newer FirmDrop.exe, else None."""
-    r = json.loads(get(f"https://api.github.com/repos/{APP_REPO}/releases/latest"))
+def newer_release(): # This section checks for new versions and installs them
+    r = json.loads(get(f"https://api.github.com/repos/{FIRMDROP_REPO}/releases/latest"))
     number = lambda v: tuple(int(n) for n in re.findall(r"\d+", v))
-    if number(r["tag_name"]) > number(VERSION):
+    if number(r["tag_name"]) > number(FIRMDROP_VERSION):
         for a in r["assets"]:
             if a["name"] == "FirmDrop.exe":
                 return r["tag_name"], a, r.get("body")
 
 def replace_exe(asset):
-    """Download the new exe, verify it, and swap it in place of this one."""
+    """This downloads the new .exe and replaces the old one then verifies it"""
     data = get(asset["browser_download_url"])
     if asset.get("digest") != "sha256:" + hashlib.sha256(data).hexdigest():
         raise RuntimeError("The update failed its integrity check. Nothing was changed.")
@@ -261,7 +258,7 @@ def replace_exe(asset):
     new, old = exe.with_suffix(".new"), exe.with_suffix(".old")
     new.write_bytes(data)
     old.unlink(missing_ok=True)
-    exe.rename(old)          # Windows allows renaming a running exe
+    exe.rename(old)          # Windows does not allow replacing an .exe but it lets you rename it
     try:
         new.rename(exe)
     except OSError:
@@ -270,7 +267,7 @@ def replace_exe(asset):
     return exe
 
 def same_layout(image):
-    """True if the image keeps its settings area where backups expect it."""
+    """Checks if the settings partition is the same in the new update."""
     for at in range(0x8000, 0x8C00, 32):
         e = image[at:at + 32]
         if e[:4] == b"\xaa\x50\x01\x02":   # data partition of type nvs
@@ -279,7 +276,7 @@ def same_layout(image):
 
 def check_settings(data):
     if len(data) != NVS_SIZE:
-        raise RuntimeError("That isn't a watch settings file (it must be exactly 24 KB).")
+        raise RuntimeError("This is either not a watch settings file or it is corrupted, it should be 24KB, it is not.")
 
 def runs_cynthia(port):
     try:
@@ -289,8 +286,8 @@ def runs_cynthia(port):
         return False
 
 def newer_firmware(current):
-    """Return the newest Cynthia release tag if it is newer than the watch's, else None."""
-    r = json.loads(get(f"https://api.github.com/repos/{CYNTHIA}/releases/latest"))
+    """Checks for a new Cynthia version and lets the user see the release notes."""
+    r = json.loads(get(f"https://api.github.com/repos/{CYNTHIA_REPO}/releases/latest"))
     def number(v):
         parts = [int(n) for n in re.findall(r"\d+", v)]
         return parts + [0] * (4 - len(parts))
@@ -314,7 +311,7 @@ def terms_box(parent, on_scroll=None, content=TERMS):
     return frame
 
 def accept_terms(app, content=TERMS, title="FirmDrop Terms of Service"):
-    """Show the full terms. Accept unlocks at the bottom. Return True if accepted."""
+    """Shows the terms of service. Accept only works if the user scrolls through the full terms of service."""
     win = tk.Toplevel(app)
     win.title(title)
     win.geometry("640x520")
@@ -328,7 +325,7 @@ def accept_terms(app, content=TERMS, title="FirmDrop Terms of Service"):
     accept = ttk.Button(row, text="Accept", state="disabled", command=lambda: choose(True))
     accept.pack(side="left", padx=6)
     ttk.Button(row, text="Decline", command=lambda: choose(False)).pack(side="left", padx=6)
-    hint = tk.Label(win, text="Scroll to the bottom to enable Accept.")
+    hint = tk.Label(win, text="Read through Terms of Service to unlock the Accept Button")
     hint.pack(side="bottom")
     def scrolled(last):
         if last >= 0.999 and text.winfo_ismapped() and text.winfo_height() > 1:
@@ -341,13 +338,13 @@ def accept_terms(app, content=TERMS, title="FirmDrop Terms of Service"):
     win.wait_visibility()
     win.grab_set()
     text.focus_set()
-    win.after(300, lambda: scrolled(text.yview()[1]))   # short text needs no scrolling
+    win.after(300, lambda: scrolled(text.yview()[1]))   # If the text is short it disables scrolling
     app.wait_variable(done)
     win.destroy()
     return answer.get()
 
 def update_box(app, title, message, notes, action):
-    """Update notice with a release notes button. Return True if the action is chosen."""
+    """Alerts user of any update and has a release notes button"""
     win = tk.Toplevel(app)
     win.title(title)
     choice = tk.BooleanVar(value=False)
@@ -383,7 +380,7 @@ class FirmDrop(tk.Tk):
         self.busy, self.releases, self.pending = False, {}, None
         self.checked = False   # firmware update check done for this watch
         self.port = tk.StringVar()
-        self.status = tk.StringVar(value="Plug in your watch, choose its port, then press Sync.")
+        self.status = tk.StringVar(value="Plug in your watch, choose its port (generally COM8), then press Sync.")
         self.build()
         self.scan()
 
@@ -395,11 +392,11 @@ class FirmDrop(tk.Tk):
         ttk.Button(top, text="Rescan", command=self.scan).pack(side="left", padx=4)
         ttk.Button(top, text="Sync", command=self.sync).pack(side="left")
         ttk.Button(top, text="Check for updates", command=lambda: self.check_update(True)).pack(side="left", padx=4)
-        lcd = tk.Frame(top, bg=LCD, padx=16, pady=4, highlightthickness=1, highlightbackground="#9aa385")
+        lcd = tk.Frame(top, bg=STATUS, padx=16, pady=4, highlightthickness=1, highlightbackground="#9aa385")
         lcd.pack(side="right", fill="x", expand=True, padx=(16, 0))
-        self.title_lbl = tk.Label(lcd, text="FirmDrop", bg=LCD, fg=INK, font=("Helvetica", 16, "bold"))
+        self.title_lbl = tk.Label(lcd, text="FirmDrop", bg=STATUS, fg=INK, font=("Helvetica", 16, "bold"))
         self.title_lbl.pack()
-        tk.Label(lcd, textvariable=self.status, bg=LCD, fg=INK, wraplength=420).pack()
+        tk.Label(lcd, textvariable=self.status, bg=STATUS, fg=INK, wraplength=420).pack()
         self.progress = ttk.Progressbar(lcd, maximum=100)
         self.progress.pack(fill="x", pady=2)
 
@@ -408,15 +405,15 @@ class FirmDrop(tk.Tk):
         self.body = tk.Frame(self, bg=BG, padx=22, pady=16)
         self.body.pack(side="left", fill="both", expand=True)
         self.pages, self.tabs = {}, {}
-        for name in ("Summary", "Software", "Terms"):
+        for name in ("Home", "Software", "Terms"):
             self.pages[name] = tk.Frame(self.body, bg=BG)
             self.tabs[name] = tk.Button(side, text=name, anchor="w", relief="flat", width=14,
                                         padx=12, command=lambda n=name: self.show(n))
             self.tabs[name].pack(fill="x", pady=1)
 
-        p = self.pages["Summary"]
+        p = self.pages["Home"]
         self.fields = {}
-        for i, label in enumerate(("Watch name", "Firmware version", "Battery", "Storage")):
+        for i, label in enumerate(("Watch name", "Firmware version", "Battery status", "Storage status")):
             tk.Label(p, text=label, bg=BG, fg="#59606d").grid(row=i, column=0, sticky="w", pady=6)
             self.fields[label] = tk.Label(p, text="Unknown", bg=BG, fg=INK, font=("Helvetica", 13))
             self.fields[label].grid(row=i, column=1, sticky="w", padx=20)
@@ -431,14 +428,14 @@ class FirmDrop(tk.Tk):
 
         row = tk.Frame(p, bg=BG)
         row.grid(row=6, column=0, columnspan=2, sticky="w", pady=(18, 0))
-        ttk.Button(row, text="Download Watch Settings", command=self.download_settings).pack(side="left")
-        ttk.Button(row, text="Upload Watch Settings", command=self.upload_settings).pack(side="left", padx=6)
+        ttk.Button(row, text="Save/Backup Watch Settings", command=self.download_settings).pack(side="left")
+        ttk.Button(row, text="Restore Watch Settings from backup", command=self.upload_settings).pack(side="left", padx=6)
 
         p = self.pages["Software"]
         bar = tk.Frame(p, bg=BG)
         bar.pack(fill="x")
-        ttk.Button(bar, text="Restore stock firmware", command=lambda: self.load(STOCK)).pack(side="left")
-        ttk.Button(bar, text="Show Cynthia versions", command=lambda: self.load(CYNTHIA)).pack(side="left", padx=6)
+        ttk.Button(bar, text="Restore stock firmware", command=lambda: self.load(STOCK_FIRMWARE_REPO)).pack(side="left")
+        ttk.Button(bar, text="Show Cynthia versions", command=lambda: self.load(CYNTHIA_REPO)).pack(side="left", padx=6)
         ttk.Button(bar, text="Install from file", command=self.from_file).pack(side="right")
         self.source = tk.Label(p, text="Choose a firmware above to see its versions.", bg=BG, anchor="w")
         self.source.pack(fill="x", pady=(14, 4))
@@ -450,7 +447,7 @@ class FirmDrop(tk.Tk):
         self.notes.pack(fill="both", expand=True, pady=8)
 
         terms_box(self.pages["Terms"]).pack(fill="both", expand=True)
-        self.show("Summary")
+        self.show("Home")
 
     def check_update(self, asked):
         if not getattr(sys, "frozen", False):
@@ -465,11 +462,11 @@ class FirmDrop(tk.Tk):
                     raise RuntimeError("Couldn't check for updates. Check your internet connection, "
                                        "and that a release has been published.")
         def done(found):
-            self.status.set(f"FirmDrop {VERSION}")
+            self.status.set(f"FirmDrop {FIRMDROP_VERSION}")
             if not found:
                 if asked:
-                    messagebox.showinfo("FirmDrop", f"No update found. You have version {VERSION}.")
-            elif update_box(self, "Update FirmDrop", f"FirmDrop {found[0]} is available. You have {VERSION}.",
+                    messagebox.showinfo("FirmDrop", f"No update found. You have version {FIRMDROP_VERSION}.")
+            elif update_box(self, "Update FirmDrop", f"FirmDrop {found[0]} is available. You have {FIRMDROP_VERSION}.",
                             found[2], "Update and restart"):
                 self.run("Downloading update", lambda: replace_exe(found[1]), self.restart)
         self.run("Checking for updates", work, done)
@@ -517,7 +514,7 @@ class FirmDrop(tk.Tk):
 
     def need_port(self):
         if not self.port.get():
-            messagebox.showinfo("FirmDrop", "No port selected. Connect the watch by USB and press Rescan.")
+            messagebox.showinfo("FirmDrop", "No port selected. Connect to device via USB and press Rescan.")
         return self.port.get()
 
     def sync(self, quiet=False):
@@ -534,7 +531,7 @@ class FirmDrop(tk.Tk):
             if data:
                 self.display(data)
             else:
-                self.status.set("Plug in your watch, choose its port, then press Sync.")
+                self.status.set("Plug in your watch, choose its port (generally COM8), then press Sync.")
         self.run("Reading your watch", work, done)
 
     def auto_connect(self):
@@ -558,7 +555,7 @@ class FirmDrop(tk.Tk):
                     f"Cynthia {found[0]} is available. Your watch has {current}.",
                     found[1], "Go to install"):
                 self.show("Software")
-                self.load(CYNTHIA)
+                self.load(CYNTHIA_REPO)
         self.run("Checking for new firmware", work, done)
 
     def display(self, d):
@@ -602,7 +599,7 @@ class FirmDrop(tk.Tk):
         self.run("Renaming", lambda: talk(port, f"@WATCH SET {new}", "INFO"), done)
 
     def load(self, repo):
-        label = "Stock firmware" if repo == STOCK else "Cynthia"
+        label = "Stock firmware" if repo == STOCK_FIRMWARE_REPO else "Cynthia"
         def work():
             data = json.loads(get(f"https://api.github.com/repos/{repo}/releases?per_page=100"))
             out = {}
@@ -643,7 +640,7 @@ class FirmDrop(tk.Tk):
             if len(data) != asset["size"]:
                 raise RuntimeError("The download was incomplete. Try again.")
             return data
-        if self.repo != CYNTHIA:
+        if self.repo != CYNTHIA_REPO:
             return self.flash(asset["name"], fetch)
         terms = next((a for a in release["assets"]
                       if a["name"].lower() == "terms_of_service.md"), None)
