@@ -250,7 +250,7 @@ def newer_release():
     if number(r["tag_name"]) > number(VERSION):
         for a in r["assets"]:
             if a["name"] == "FirmDrop.exe":
-                return r["tag_name"], a
+                return r["tag_name"], a, r.get("body")
 
 def replace_exe(asset):
     """Download the new exe, verify it, and swap it in place of this one."""
@@ -295,7 +295,7 @@ def newer_firmware(current):
         parts = [int(n) for n in re.findall(r"\d+", v)]
         return parts + [0] * (4 - len(parts))
     if any(a["name"].lower().endswith(".bin") for a in r["assets"]) and number(r["tag_name"]) > number(current):
-        return r["tag_name"]
+        return r["tag_name"], r.get("body")
 
 def terms_box(parent, on_scroll=None):
     frame = tk.Frame(parent)
@@ -344,6 +344,33 @@ def accept_terms(app):
     app.wait_variable(done)
     win.destroy()
     return answer.get()
+
+def update_box(app, title, message, notes, action):
+    """Update notice with a release notes button. Return True if the action is chosen."""
+    win = tk.Toplevel(app)
+    win.title(title)
+    choice = tk.BooleanVar(value=False)
+    tk.Label(win, text=message, wraplength=440, padx=20, pady=16).pack()
+    text = tk.Text(win, wrap="word", width=68, height=18, padx=10, pady=8)
+    text.insert("1.0", notes or "No release notes were published for this version.")
+    text.config(state="disabled")
+    row = tk.Frame(win, pady=10)
+    row.pack(side="bottom")
+    def read():
+        text.pack(fill="both", expand=True, padx=12)
+        read_button.config(state="disabled")
+    def accept():
+        choice.set(True)
+        win.destroy()
+    read_button = ttk.Button(row, text="Read release notes", command=read)
+    read_button.pack(side="left", padx=6)
+    ttk.Button(row, text=action, command=accept).pack(side="left", padx=6)
+    ttk.Button(row, text="Later", command=win.destroy).pack(side="left", padx=6)
+    win.transient(app)
+    win.wait_visibility()
+    win.grab_set()
+    app.wait_window(win)
+    return choice.get()
 
 class FirmDrop(tk.Tk):
     def __init__(self):
@@ -441,7 +468,8 @@ class FirmDrop(tk.Tk):
             if not found:
                 if asked:
                     messagebox.showinfo("FirmDrop", f"No update found. You have version {VERSION}.")
-            elif messagebox.askyesno("Update FirmDrop", f"Version {found[0]} is available. Install it and restart?"):
+            elif update_box(self, "Update FirmDrop", f"FirmDrop {found[0]} is available. You have {VERSION}.",
+                            found[2], "Update and restart"):
                 self.run("Downloading update", lambda: replace_exe(found[1]), self.restart)
         self.run("Checking for updates", work, done)
 
@@ -522,11 +550,12 @@ class FirmDrop(tk.Tk):
                 return newer_firmware(current)
             except Exception:
                 return None      # offline or nothing released yet
-        def done(tag):
+        def done(found):
             self.status.set("Synced.")
-            if tag and messagebox.askyesno(
-                    "Firmware update", f"Cynthia {tag} is available (your watch has {current}). "
-                    "View it and its release notes?"):
+            if found and update_box(
+                    self, "Firmware update",
+                    f"Cynthia {found[0]} is available. Your watch has {current}.",
+                    found[1], "Go to install"):
                 self.show("Software")
                 self.load(CYNTHIA)
         self.run("Checking for new firmware", work, done)
