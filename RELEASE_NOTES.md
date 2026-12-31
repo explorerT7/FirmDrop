@@ -1,9 +1,9 @@
 # FIRMDROP
 ## Release Notes
 
-**Version:** 1.0.0  
+**Version:** 1.0.1  
 **Release Channel:** Stable  
-**Release Type:** Initial Release  
+**Release Type:** Maintenance Update  
 **Release Date:** December 31, 2026
 
 **Developer:** explorerT7
@@ -12,11 +12,24 @@
 
 ## Overview
 
-FirmDrop 1.0.0 is the first stable release of FirmDrop.
+FirmDrop 1.0.1 is a maintenance update to FirmDrop, focused on fixing issues with the application interface and version detection.
 
 FirmDrop is an independently developed firmware management application designed for compatible CircuitMess Artemis smartwatches.
 
 The application provides users with the ability to install custom firmware and restore the original default firmware.
+
+## What's Changed
+
+### Menu Color Fixes
+
+- Fixed incorrect colors displayed in the application menu.
+- Improved the consistency of the menu's appearance.
+
+### Version Detection Fix
+
+- Fixed a bug that caused FirmDrop to incorrectly identify its installed version as `0.0.0`.
+- This issue could cause the application to repeatedly attempt to update.
+- FirmDrop now correctly identifies its version, preventing the indefinite update attempts caused by this bug.
 
 ## Features
 
