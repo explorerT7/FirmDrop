@@ -1,7 +1,7 @@
 # FIRMDROP
 ## Release Notes
 
-**Version:** 1.0.1  
+**Version:** 1.0.0  
 **Release Channel:** Stable  
 **Release Type:** Initial Release  
 **Release Date:** December 31, 2026
@@ -12,7 +12,7 @@
 
 ## Overview
 
-FirmDrop 1.0.1 is the first stable release of FirmDrop.
+FirmDrop 1.0.0 is the first stable release of FirmDrop.
 
 FirmDrop is an independently developed firmware management application designed for compatible CircuitMess Artemis smartwatches.
 
