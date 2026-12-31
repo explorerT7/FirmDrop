@@ -28,6 +28,8 @@ CircuitMess retains ownership of its intellectual property, including but not li
 - CircuitMess logos and branding.
 - CircuitMess trademarks and associated materials.
 
+The Cynthia firmware that FirmDrop can install is based on CircuitMess's Artemis firmware.
+
 Nothing in these terms grants FirmDrop or its developer ownership of CircuitMess intellectual property.
 
 ### 3. Default Firmware Restoration
@@ -160,6 +162,7 @@ By using FirmDrop, you acknowledge that:
 - FirmDrop is independently developed by explorerT7.
 - CircuitMess owns its original hardware, firmware, logos, and associated intellectual property.
 - FirmDrop retrieves original firmware source code from CircuitMess when restoring the default firmware.
+- The Cynthia firmware is based on CircuitMess's Artemis firmware.
 - The application is provided without warranty.
 - You use the application entirely at your own risk.
 - Using FirmDrop may affect or void your manufacturer warranty.
