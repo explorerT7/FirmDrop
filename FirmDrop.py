@@ -13,15 +13,181 @@ VERSION = "0.0.0"  # set from the release tag by the build
 APP_REPO = "explorerT7/FirmDrop"
 STOCK = "CircuitMess/GC_Artemis-Firmware"
 CYNTHIA = "explorerT7/Cynthia"
-ACCEPTED = pathlib.Path.home() / ".firmdrop_terms_v1"
-TERMS = """FirmDrop terms of use
+TERMS = """FIRMDROP
+Terms of Service
 
-The Artemis hardware, the Artemis firmware and the watch name belong to CircuitMess. The Cynthia app (firmware) is based on the CircuitMess Artemis firmware and comes from github.com/explorerT7/Cynthia.
+Version: 1.0
+Effective Date: December 31, 2026
+Developer: explorerT7
 
-FirmDrop downloads firmware from those GitHub projects. It does not author or check what they publish.
+1. Introduction
 
-Installing firmware replaces everything on the watch, including its name and settings. An interrupted or incompatible install can leave the watch unusable until it is flashed again. Custom firmware may affect your warranty. You use FirmDrop at your own risk, without any warranty."""
+Welcome to FirmDrop, an independently developed application designed to provide firmware management functionality for compatible CircuitMess Artemis smartwatches.
 
+FirmDrop is entirely independently developed by explorerT7. It provides functionality for installing custom firmware and restoring the original default firmware.
+
+By downloading, installing, or using FirmDrop, you acknowledge that you have read and understood these Terms of Service.
+
+If you do not agree to these terms, do not use the application.
+
+2. Independence and Ownership
+
+FirmDrop is an independent application and is not affiliated with, sponsored by, endorsed by, or officially supported by CircuitMess.
+
+The application is entirely developed and maintained by explorerT7.
+
+CircuitMess retains ownership of its intellectual property, including but not limited to:
+
+• CircuitMess hardware and hardware designs.
+• Original CircuitMess firmware and source code.
+• CircuitMess logos and branding.
+• CircuitMess trademarks and associated materials.
+
+The Cynthia firmware that FirmDrop can install is based on CircuitMess's Artemis firmware.
+
+Nothing in these terms grants FirmDrop or its developer ownership of CircuitMess intellectual property.
+
+3. Default Firmware Restoration
+
+FirmDrop provides functionality for reinstalling the original default firmware on compatible CircuitMess Artemis devices.
+
+To accomplish this, FirmDrop retrieves the necessary original firmware source code directly from CircuitMess's publicly available source code repositories.
+
+FirmDrop does not claim ownership of the retrieved source code.
+
+Retrieved firmware remains subject to its original licensing terms and copyright notices.
+
+The availability and successful retrieval of the original firmware depend on external services and repositories that are not controlled by FirmDrop or its developer.
+
+Changes to CircuitMess repositories, network availability, or external services may affect this functionality.
+
+4. Assumption of Risk
+
+YOU USE FIRMDROP ENTIRELY AT YOUR OWN RISK.
+
+Firmware installation, modification, and restoration involve potential risks to your device.
+
+These risks may include, but are not limited to:
+
+• Failed firmware installations.
+• Device malfunction.
+• Loss of existing firmware or device data.
+• A smartwatch becoming temporarily or permanently unusable.
+• Hardware damage resulting from improper installation or other circumstances.
+• Incompatibility with certain hardware revisions.
+• Loss of device functionality.
+
+You are solely responsible for deciding whether to use FirmDrop and for any actions performed through it.
+
+The developer is not responsible for damages, losses, or other consequences resulting from the use or inability to use FirmDrop, to the extent permitted by applicable law.
+
+5. Warranty Disclaimer
+
+FIRMDROP IS PROVIDED "AS IS" AND WITHOUT ANY WARRANTY OF ANY KIND.
+
+The developer makes no guarantees regarding:
+
+• Application reliability.
+• Successful firmware installation.
+• Compatibility with every device.
+• Device safety.
+• Availability of external firmware repositories.
+• Continued functionality across future operating system updates.
+
+The developer does not provide any warranty for devices used with FirmDrop.
+
+IMPORTANT: USING FIRMDROP MAY VOID OR OTHERWISE AFFECT YOUR CIRCUITMESS MANUFACTURER WARRANTY.
+
+Whether using FirmDrop affects your manufacturer warranty depends on the applicable warranty terms and circumstances.
+
+The developer has no authority over CircuitMess warranty decisions.
+
+Nothing in these terms excludes warranties or rights that cannot legally be excluded.
+
+6. Updates and Source Code Availability
+
+FirmDrop may receive updates, improvements, and bug fixes at the developer's discretion.
+
+The developer only retains and maintains the source code for the latest version of FirmDrop.
+
+Previous versions of the application's source code are not guaranteed to be retained, archived, or made available.
+
+The developer has no obligation to reconstruct, recover, or provide source code for previous versions.
+
+The developer also reserves the right to discontinue development, distribution, or support at any time.
+
+7. External Services and Dependencies
+
+Certain FirmDrop functionality depends on external services, including CircuitMess's publicly available repositories.
+
+The developer does not control these external services and cannot guarantee their continued availability.
+
+FirmDrop may become partially or entirely nonfunctional if an external service changes, becomes unavailable, or removes required resources.
+
+Users acknowledge that interactions with external services may be subject to additional terms and conditions established by those services.
+
+8. Intellectual Property and Redistribution
+
+FirmDrop's original application code, interface designs, and application-specific materials are the property of explorerT7, subject to any applicable third-party licenses.
+
+CircuitMess's original code, hardware designs, logos, trademarks, and branding remain the property of CircuitMess.
+
+Any retrieved CircuitMess source code must be used and redistributed in accordance with its applicable license.
+
+Users may not claim ownership of CircuitMess intellectual property or represent FirmDrop as an official CircuitMess product.
+
+Redistribution and modification of FirmDrop itself are governed by its separately published software license, if applicable.
+
+9. Changes to These Terms
+
+The developer reserves the right to modify, replace, or update these Terms of Service at any time, at their sole discretion and without prior notice or individual notification to users.
+
+Changes may be published without directly notifying existing users.
+
+The latest published version of these Terms of Service supersedes previous versions, subject to applicable law.
+
+It is the user's responsibility to review the current Terms of Service periodically.
+
+Continued use of FirmDrop following publication of updated terms constitutes acceptance of those terms where legally applicable.
+
+10. Termination of Use
+
+Users may stop using FirmDrop at any time.
+
+The developer reserves the right to discontinue distribution, maintenance, or support of FirmDrop without prior notice.
+
+11. Contact and Support
+
+For questions, concerns, or inquiries regarding FirmDrop, users may contact the developer at:
+
+Application: FirmDrop
+Developer: explorerT7
+Email: csaul102736@proton.me
+
+Providing a contact email does not create an obligation for the developer to respond.
+
+The developer is under no obligation to reply to emails, inquiries, support requests, or other communications.
+
+No response time or level of support is guaranteed.
+
+12. Final Acknowledgment
+
+By using FirmDrop, you acknowledge that:
+
+• FirmDrop is independently developed by explorerT7.
+• CircuitMess owns its original hardware, firmware, logos, and associated intellectual property.
+• FirmDrop retrieves original firmware source code from CircuitMess when restoring the default firmware.
+• The Cynthia firmware is based on CircuitMess's Artemis firmware.
+• The application is provided without warranty.
+• You use the application entirely at your own risk.
+• Using FirmDrop may affect or void your manufacturer warranty.
+• The developer may change these terms without individual notification, subject to applicable law.
+• Only the latest version of FirmDrop's source code is retained.
+• The developer has no obligation to respond to communications.
+
+USE AT YOUR OWN RISK.
+
+Copyright © 2026 explorerT7. All rights reserved, subject to applicable licenses."""
 NVS_AT, NVS_SIZE = 0x9000, 0x6000      # the watch's settings area
 BACKUPS = pathlib.Path.home() / "FirmDrop Backups"
 BG, SIDE, LCD, INK, BLUE = "#f4f5f7", "#dde1e8", "#e3e9d3", "#1d2129", "#2464d6"
@@ -122,6 +288,63 @@ def runs_cynthia(port):
     except Exception:
         return False
 
+def newer_firmware(current):
+    """Return the newest Cynthia release tag if it is newer than the watch's, else None."""
+    r = json.loads(get(f"https://api.github.com/repos/{CYNTHIA}/releases/latest"))
+    def number(v):
+        parts = [int(n) for n in re.findall(r"\d+", v)]
+        return parts + [0] * (4 - len(parts))
+    if any(a["name"].lower().endswith(".bin") for a in r["assets"]) and number(r["tag_name"]) > number(current):
+        return r["tag_name"]
+
+def terms_box(parent, on_scroll=None):
+    frame = tk.Frame(parent)
+    text = tk.Text(frame, wrap="word", padx=10, pady=8, relief="flat", height=20)
+    bar = ttk.Scrollbar(frame, command=text.yview)
+    bar.pack(side="right", fill="y")
+    text.pack(side="left", fill="both", expand=True)
+    def moved(first, last):
+        bar.set(first, last)
+        if on_scroll:
+            on_scroll(float(last))
+    frame.text = text
+    text.config(yscrollcommand=moved)
+    text.insert("1.0", TERMS)
+    text.config(state="disabled")
+    return frame
+
+def accept_terms(app):
+    """Show the full terms. Accept unlocks at the bottom. Return True if accepted."""
+    win = tk.Toplevel(app)
+    win.title("FirmDrop Terms of Service")
+    win.geometry("640x520")
+    answer = tk.BooleanVar(value=False)
+    done = tk.BooleanVar(value=False)
+    def choose(value):
+        answer.set(value)
+        done.set(True)
+    row = tk.Frame(win, pady=8)
+    row.pack(side="bottom")
+    accept = ttk.Button(row, text="Accept", state="disabled", command=lambda: choose(True))
+    accept.pack(side="left", padx=6)
+    ttk.Button(row, text="Decline", command=lambda: choose(False)).pack(side="left", padx=6)
+    hint = tk.Label(win, text="Scroll to the bottom to enable Accept.")
+    hint.pack(side="bottom")
+    def scrolled(last):
+        if last >= 0.999 and text.winfo_ismapped() and text.winfo_height() > 1:
+            accept.config(state="normal")
+            hint.config(text="")
+    box = terms_box(win, scrolled)
+    text = box.text
+    box.pack(fill="both", expand=True)
+    win.protocol("WM_DELETE_WINDOW", lambda: choose(False))
+    win.wait_visibility()
+    win.grab_set()
+    text.focus_set()
+    app.wait_variable(done)
+    win.destroy()
+    return answer.get()
+
 class FirmDrop(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -130,6 +353,7 @@ class FirmDrop(tk.Tk):
         self.minsize(720, 540)
         self.configure(bg=BG)
         self.busy, self.releases, self.pending = False, {}, None
+        self.checked = False   # firmware update check done for this watch
         self.port = tk.StringVar()
         self.status = tk.StringVar(value="Plug in your watch, choose its port, then press Sync.")
         self.build()
@@ -197,7 +421,7 @@ class FirmDrop(tk.Tk):
         self.notes = tk.Text(p, wrap="word", height=10, relief="flat", padx=10, pady=8, state="disabled")
         self.notes.pack(fill="both", expand=True, pady=8)
 
-        tk.Message(self.pages["Terms"], text=TERMS, width=560, bg=BG).pack(anchor="nw")
+        terms_box(self.pages["Terms"]).pack(fill="both", expand=True)
         self.show("Summary")
 
     def check_update(self, asked):
@@ -267,11 +491,45 @@ class FirmDrop(tk.Tk):
             messagebox.showinfo("FirmDrop", "No port selected. Connect the watch by USB and press Rescan.")
         return self.port.get()
 
-    def sync(self):
-        port = self.need_port()
-        if port:
-            self.run("Reading your watch",
-                     lambda: json.loads(talk(port, "@WATCH STATUS", "STATUS")[0]), self.display)
+    def sync(self, quiet=False):
+        port = self.port.get() if quiet else self.need_port()
+        if not port:
+            return
+        def work():
+            try:
+                return json.loads(talk(port, "@WATCH STATUS", "STATUS")[0])
+            except Exception:
+                if not quiet:
+                    raise
+        def done(data):
+            if data:
+                self.display(data)
+            else:
+                self.status.set("Plug in your watch, choose its port, then press Sync.")
+        self.run("Reading your watch", work, done)
+
+    def auto_connect(self):
+        """Once, at startup: read the watch if an Espressif USB port is present."""
+        if self.busy:
+            return self.after(1000, self.auto_connect)
+        if not self.checked and any(p.vid == 0x303A and p.device == self.port.get()
+                                    for p in list_ports.comports()):
+            self.sync(quiet=True)
+
+    def check_firmware(self, current):
+        def work():
+            try:
+                return newer_firmware(current)
+            except Exception:
+                return None      # offline or nothing released yet
+        def done(tag):
+            self.status.set("Synced.")
+            if tag and messagebox.askyesno(
+                    "Firmware update", f"Cynthia {tag} is available (your watch has {current}). "
+                    "View it and its release notes?"):
+                self.show("Software")
+                self.load(CYNTHIA)
+        self.run("Checking for new firmware", work, done)
 
     def display(self, d):
         bat, st = d.get("battery"), d.get("storage") or {}
@@ -293,6 +551,9 @@ class FirmDrop(tk.Tk):
             self.fields[key].config(text=value or "Unknown")
         self.title_lbl.config(text=d.get("name") or "Artemis Watch")
         self.status.set("Synced.")
+        if not self.checked and d.get("fw"):
+            self.checked = True
+            self.check_firmware(d["fw"])
 
     def rename(self):
         new = self.name.get().strip(" ")
@@ -439,6 +700,7 @@ class FirmDrop(tk.Tk):
             return result
         def done(result):
             self.progress["value"] = 100
+            self.checked = False
             for f in self.fields.values():
                 f.config(text="Unknown")
             self.capacity.delete("all")
@@ -463,9 +725,11 @@ if __name__ == "__main__":
             pathlib.Path(sys.executable).with_suffix(".old").unlink()
     app = FirmDrop()
     app.protocol("WM_DELETE_WINDOW", app.close)
-    if not ACCEPTED.exists():
-        if not messagebox.askokcancel("Terms of use", TERMS + "\n\nPress OK to accept."):
-            sys.exit()
-        ACCEPTED.touch()
+    app.withdraw()                # nothing else is usable until the terms are accepted
+    if not accept_terms(app):
+        app.destroy()
+        sys.exit()
+    app.deiconify()
     app.after(800, app.check_update, False)
+    app.after(2500, app.auto_connect)
     app.mainloop()
