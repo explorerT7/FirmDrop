@@ -297,7 +297,7 @@ def newer_firmware(current):
     if any(a["name"].lower().endswith(".bin") for a in r["assets"]) and number(r["tag_name"]) > number(current):
         return r["tag_name"], r.get("body")
 
-def terms_box(parent, on_scroll=None):
+def terms_box(parent, on_scroll=None, content=TERMS):
     frame = tk.Frame(parent)
     text = tk.Text(frame, wrap="word", padx=10, pady=8, relief="flat", height=20)
     bar = ttk.Scrollbar(frame, command=text.yview)
@@ -309,14 +309,14 @@ def terms_box(parent, on_scroll=None):
             on_scroll(float(last))
     frame.text = text
     text.config(yscrollcommand=moved)
-    text.insert("1.0", TERMS)
+    text.insert("1.0", content)
     text.config(state="disabled")
     return frame
 
-def accept_terms(app):
+def accept_terms(app, content=TERMS, title="FirmDrop Terms of Service"):
     """Show the full terms. Accept unlocks at the bottom. Return True if accepted."""
     win = tk.Toplevel(app)
-    win.title("FirmDrop Terms of Service")
+    win.title(title)
     win.geometry("640x520")
     answer = tk.BooleanVar(value=False)
     done = tk.BooleanVar(value=False)
@@ -334,13 +334,14 @@ def accept_terms(app):
         if last >= 0.999 and text.winfo_ismapped() and text.winfo_height() > 1:
             accept.config(state="normal")
             hint.config(text="")
-    box = terms_box(win, scrolled)
+    box = terms_box(win, scrolled, content)
     text = box.text
     box.pack(fill="both", expand=True)
     win.protocol("WM_DELETE_WINDOW", lambda: choose(False))
     win.wait_visibility()
     win.grab_set()
     text.focus_set()
+    win.after(300, lambda: scrolled(text.yview()[1]))   # short text needs no scrolling
     app.wait_variable(done)
     win.destroy()
     return answer.get()
@@ -612,7 +613,7 @@ class FirmDrop(tk.Tk):
                     out[title] = (r, max(bins, key=lambda a: a["size"]))
             return out
         def done(releases):
-            self.releases = releases
+            self.releases, self.repo = releases, repo
             self.version["values"] = list(releases)
             self.source.config(text=f"{label}, from github.com/{repo}")
             if releases:
@@ -636,13 +637,27 @@ class FirmDrop(tk.Tk):
     def install(self):
         if self.version.get() not in self.releases:
             return messagebox.showinfo("FirmDrop", "Choose a version first.")
-        asset = self.releases[self.version.get()][1]
+        release, asset = self.releases[self.version.get()]
         def fetch():
             data = get(asset["browser_download_url"])
             if len(data) != asset["size"]:
                 raise RuntimeError("The download was incomplete. Try again.")
             return data
-        self.flash(asset["name"], fetch)
+        if self.repo != CYNTHIA:
+            return self.flash(asset["name"], fetch)
+        terms = next((a for a in release["assets"]
+                      if a["name"].lower() == "terms_of_service.md"), None)
+        if not terms:
+            return messagebox.showerror(
+                "FirmDrop", "This Cynthia release has no TERMS_OF_SERVICE.md, so it can't be installed.")
+        def agreed(content):
+            self.status.set("Read the Cynthia terms to continue.")
+            if accept_terms(self, content, f"Cynthia {release['tag_name']} Terms of Service"):
+                self.flash(asset["name"], fetch)
+            else:
+                self.status.set("Terms declined. Nothing was installed.")
+        self.run("Getting the Cynthia terms",
+                 lambda: get(terms["browser_download_url"]).decode("utf-8-sig"), agreed)
 
     def from_file(self):
         path = filedialog.askopenfilename(filetypes=[("Firmware", "*.bin")])
