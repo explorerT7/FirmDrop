@@ -17,7 +17,7 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ github.ref_name }}".TrimStart("v")
-          (Get-Content FirmDrop.py) -replace '^VERSION = "[^"]*"', "VERSION = `"$v`"" | Set-Content FirmDrop.py -Encoding utf8
+          (Get-Content FirmDrop.py) -replace '^FIRMDROP_VERSION = "[^"]*"', "FIRMDROP_VERSION = `"$v`"" | Set-Content FirmDrop.py -Encoding utf8
       - run: pyinstaller --onefile --windowed --name FirmDrop --collect-data esptool FirmDrop.py
       - name: Self test
         shell: pwsh
