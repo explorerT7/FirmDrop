@@ -29,11 +29,12 @@ jobs:
         shell: pwsh
         run: |
           $tag = "${{ github.ref_name }}"
+          $files = "dist/FirmDrop.exe", "LICENSE", "TERMS_OF_SERVICE.md", "RELEASE_NOTES.md"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag dist/FirmDrop.exe --clobber
+            gh release upload $tag $files --clobber
           } else {
-            gh release create $tag dist/FirmDrop.exe --generate-notes
+            gh release create $tag $files --title $tag --notes-file RELEASE_NOTES.md
           }
         env:
           GH_TOKEN: ${{ github.token }}
